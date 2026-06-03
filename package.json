@@ -1,0 +1,102 @@
+{
+  "name": "copilot-credit-tracker",
+  "displayName": "Copilot Credit Tracker",
+  "description": "Track your GitHub Copilot AI Credit usage directly in VS Code — no dashboard required.",
+  "version": "0.1.0",
+  "publisher": "nemo",
+  "license": "MIT",
+  "scripts": {
+    "clean": "node -e \"const fs=require('node:fs'); for (const dir of ['dist','out']) fs.rmSync(dir,{recursive:true,force:true});\"",
+    "check-types": "tsc --noEmit -p ./",
+    "compile": "npm run check-types && node esbuild.js",
+    "compile:production": "npm run check-types && node esbuild.js --production",
+    "vscode:prepublish": "npm run compile:production",
+    "watch": "node esbuild.js --watch",
+    "test": "vitest run --passWithNoTests",
+    "package": "vsce package --no-dependencies",
+    "install:local": "vsce package --no-dependencies --out copilot-credit-tracker.vsix && code --install-extension copilot-credit-tracker.vsix --force"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.120.0",
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.0.0"
+  },
+  "keywords": ["copilot", "credits", "usage", "billing", "ai"],
+  "pricing": "Free",
+  "engines": {
+    "vscode": "^1.120.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./dist/extension.js",
+  "extensionKind": ["ui"],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Copilot Credit Tracker works in Restricted Mode, but workspace-defined custom scan paths are ignored until the workspace is trusted.",
+      "restrictedConfigurations": ["copilotCreditTracker.dataPath"]
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "Copilot Credit Tracker scans local VS Code and Copilot log files from disk."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "copilotCreditTracker.refresh",
+        "title": "Copilot Credit Tracker: Refresh"
+      },
+      {
+        "command": "copilotCreditTracker.enableLogging",
+        "title": "Copilot Credit Tracker: Enable Copilot File Logging"
+      },
+      {
+        "command": "copilotCreditTracker.showDiagnostics",
+        "title": "Copilot Credit Tracker: Show Scan Diagnostics"
+      },
+      {
+        "command": "copilotCreditTracker.resetData",
+        "title": "Copilot Credit Tracker: Reset Cached Data"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "copilotCreditTracker",
+          "title": "Copilot Credit Tracker",
+          "icon": "$(circuit-board)"
+        }
+      ]
+    },
+    "views": {
+      "copilotCreditTracker": [
+        {
+          "id": "copilotCreditTracker.views.usage",
+          "name": "Credit Usage",
+          "icon": "$(circuit-board)"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "copilotCreditTracker.views.usage",
+        "contents": "Copilot file logging is not enabled.\n\nEnable it to start tracking your AI Credit usage.\n\n[Enable Copilot File Logging](command:copilotCreditTracker.enableLogging)",
+        "when": "copilotCreditTracker.setupNeeded"
+      }
+    ],
+    "configuration": {
+      "title": "Copilot Credit Tracker",
+      "properties": {
+        "copilotCreditTracker.dataPath": {
+          "type": "string",
+          "default": "",
+          "description": "Extra local folder to scan for Copilot usage log files."
+        }
+      }
+    }
+  }
+}
